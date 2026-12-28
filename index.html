@@ -1,20 +1,567 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2685.7">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
-    span.s1 {font: 12.0px 'Helvetica Neue'; font-kerning: none; color: #354a99; background-color: rgba(53, 74, 153, 0.15); -webkit-text-stroke: 0px #354a99}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amber's Campus Box | Everyday School Essentials</title>
+  <!-- EmailJS CDN for automated order emails -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    :root {
+      --primary: #d97706;      /* Amber */
+      --primary-dark: #b45309;
+      --bg: #fffbeb;
+      --card-bg: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #fde68a;
+      --success: #059669;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+      padding: 1.2rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .nav-container {
+      max-width: 1050px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+    .logo-box {
+      width: 44px;
+      height: 44px;
+      background: white;
+      color: var(--primary);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .brand h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: 0.3px; }
+    .brand p { font-size: 0.8rem; opacity: 0.92; }
+
+    .cart-btn {
+      background: white;
+      color: var(--primary-dark);
+      border: none;
+      padding: 0.55rem 1.1rem;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      transition: transform 0.15s;
+    }
+    .cart-btn:hover { transform: scale(1.04); }
+    .cart-count {
+      background: var(--primary);
+      color: white;
+      border-radius: 999px;
+      padding: 0.1rem 0.5rem;
+      font-size: 0.8rem;
+    }
+
+    /* Main Layout */
+    main { max-width: 1050px; margin: 2rem auto; padding: 0 1.2rem; }
+
+    /* Banner */
+    .hero {
+      background: white;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 1.8rem;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .hero h2 { font-size: 1.6rem; color: var(--primary-dark); margin-bottom: 0.4rem; }
+    .hero p { color: var(--muted); max-width: 650px; margin: 0 auto 1rem; }
+    .info-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.7rem;
+      margin-top: 0.8rem;
+    }
+    .badge {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* Product Grid */
+    .section-title { font-size: 1.3rem; margin-bottom: 1rem; color: var(--text); }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.3rem;
+      margin-bottom: 2.5rem;
+    }
+    .product-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08);
+      transition: transform 0.2s;
+    }
+    .product-card:hover { transform: translateY(-4px); }
+    .product-img {
+      height: 165px;
+      background: #fef3c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+    }
+    .product-body {
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .product-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .product-desc { font-size: 0.88rem; color: var(--muted); flex: 1; margin-bottom: 0.9rem; }
+    .product-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .price { font-size: 1.2rem; font-weight: 800; color: var(--primary-dark); }
+    .add-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.5rem 0.95rem;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .add-btn:hover { background: var(--primary-dark); }
+
+    /* Cart & Checkout Section */
+    .checkout-wrapper {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+    @media (max-width: 768px) {
+      .checkout-wrapper { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    .panel h3 {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid #fef3c7;
+    }
+    .empty-cart { color: var(--muted); text-align: center; padding: 1.5rem 0; }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #f3f4f6;
+      gap: 0.8rem;
+    }
+    .cart-item-info { flex: 1; }
+    .cart-item-name { font-weight: 700; font-size: 0.95rem; }
+    .cart-item-price { font-size: 0.85rem; color: var(--muted); }
+    .qty-controls { display: flex; align-items: center; gap: 0.4rem; }
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .remove-btn {
+      background: none;
+      border: none;
+      color: #ef4444;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin-left: 0.4rem;
+    }
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-top: 1rem;
+      padding-top: 0.8rem;
+      border-top: 2px solid #fef3c7;
+    }
+
+    /* Form */
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.3rem; }
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
+    }
+    .submit-btn {
+      width: 100%;
+      background: var(--success);
+      color: white;
+      border: none;
+      padding: 0.85rem;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .submit-btn:hover { opacity: 0.92; }
+    .submit-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+
+    /* Confirmation Box */
+    .confirmation-box {
+      display: none;
+      background: #ecfdf5;
+      border: 2px solid #10b981;
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-top: 1.2rem;
+      color: #065f46;
+    }
+    .confirmation-box h4 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      background: white;
+    }
   </style>
 </head>
 <body>
-<p class="p1">const EMAILJS_PUBLIC_KEY = "M72qTxoW0xmY076N1";<span class="Apple-converted-space"> </span></p>
-<p class="p1">const EMAILJS_SERVICE_ID = "<span class="s1">service_52dpl7h</span>";<span class="Apple-converted-space"> </span></p>
-<p class="p1">const SELLER_TEMPLATE_ID = "<span class="s1">template_qzvijxp</span>";<span class="Apple-converted-space"> </span></p>
-<p class="p1">const BUYER_TEMPLATE_ID<span class="Apple-converted-space">  </span>= "<span class="s1">template_shggsir</span>";<span class="Apple-converted-space"> </span></p>
+
+  <header>
+    <div class="nav-container">
+      <div class="brand">
+        <div class="logo-box">📦</div>
+        <div>
+          <h1>Amber's Campus Box</h1>
+          <p>Your Everyday School Essentials</p>
+        </div>
+      </div>
+      <button class="cart-btn" onclick="document.getElementById('cart-section').scrollIntoView({behavior:'smooth'})">
+        🛒 Cart <span class="cart-count" id="nav-cart-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero / Store Info -->
+    <section class="hero">
+      <h2>Welcome to Amber's Campus Box!</h2>
+      <p>Practical school essentials and quick snacks for students. Place your order online and get an automatic confirmation email—no more last-minute school day surprises!</p>
+      <div class="info-badges">
+        <span class="badge">💵 Payment: Cash upon collection</span>
+        <span class="badge">🕛 Pickup Time: Daily at lunch</span>
+        <span class="badge">📍 Pickup Location: Near the lockers</span>
+      </div>
+    </section>
+
+    <!-- Products -->
+    <h2 class="section-title">🛍️ Products</h2>
+    <section class="products-grid" id="products-grid"></section>
+
+    <!-- Cart & Checkout -->
+    <section class="checkout-wrapper" id="cart-section">
+      <!-- Shopping Cart -->
+      <div class="panel">
+        <h3>🛒 Shopping Cart</h3>
+        <div id="cart-items"></div>
+        <div class="cart-total">
+          <span>Total</span>
+          <span id="cart-total-price">NT$0</span>
+        </div>
+      </div>
+
+      <!-- Checkout Form -->
+      <div class="panel">
+        <h3>📝 Checkout & Pickup Details</h3>
+        <form id="checkout-form">
+          <div class="form-group">
+            <label for="buyer-name">Your Name / Class *</label>
+            <input type="text" id="buyer-name" required placeholder="e.g., Alex Chen / 11A" />
+          </div>
+          <div class="form-group">
+            <label for="buyer-email">Your Email (for order confirmation) *</label>
+            <input type="email" id="buyer-email" required placeholder="example@school.edu.tw" />
+          </div>
+          <div class="form-group">
+            <label for="order-note">Note (Optional)</label>
+            <textarea id="order-note" rows="2" placeholder="e.g., I'll pick it up on Wednesday at lunch"></textarea>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem;">
+            📌 <strong>Note:</strong> This store uses <strong>cash upon collection</strong>. Please pick up your order <strong>daily at lunch near the lockers</strong>.
+          </p>
+          <button type="submit" class="submit-btn" id="submit-order-btn">Place Order</button>
+        </form>
+
+        <div class="confirmation-box" id="confirmation-box">
+          <h4>✅ Order Placed Successfully!</h4>
+          <p id="confirmation-details"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Amber's Campus Box. All sales follow school rules. Prices are in NT$.</p>
+  </footer>
+
+  <script>
+    // ==========================================
+    // 1. EmailJS Settings - Paste your IDs below
+    // ==========================================
+    const EMAILJS_PUBLIC_KEY = "M72qTxoW0xmY076N1";         // Replace with your EmailJS Public Key
+    const EMAILJS_SERVICE_ID = "service_52dpl7h";         // Replace with your EmailJS Service ID
+    const SELLER_TEMPLATE_ID = "template_qzvijxp"; // Replace with your Seller Template ID
+    const BUYER_TEMPLATE_ID  = "template_shggsir";  // Replace with your Buyer Template ID
+    const SELLER_EMAIL       = "clamber0818@gmail.com";
+
+    // Initialize EmailJS
+    if (EMAILJS_PUBLIC_KEY !== "YOUR_PUBLIC_KEY") {
+      emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+    }
+
+    // ==========================================
+    // 2. Product Catalog
+    // ==========================================
+    const products = [
+      {
+        id: 1,
+        name: "Pocket Tissues",
+        price: 15,
+        emoji: "🧻",
+        desc: "Compact packs for class, workouts, and meals so you always have tissues handy."
+      },
+      {
+        id: 2,
+        name: "Energy Bar",
+        price: 45,
+        emoji: "🍫",
+        desc: "Individually wrapped for a quick energy boost between classes, after P.E., or while studying."
+      },
+      {
+        id: 3,
+        name: "Lip Balm",
+        price: 155,
+        emoji: "💄",
+        desc: "Gentle, non-greasy hydration to keep lips comfortable in air-conditioned classrooms."
+      },
+      {
+        id: 4,
+        name: "Squishy Toy",
+        price: 55,
+        emoji: "🧸",
+        desc: "Soft and fun to squeeze to help relieve stress during exams or busy school days."
+      }
+    ];
+
+    let cart = [];
+
+    // Render products
+    const productsGrid = document.getElementById("products-grid");
+    function renderProducts() {
+      productsGrid.innerHTML = products.map(p => `
+        <div class="product-card">
+          <div class="product-img">${p.emoji}</div>
+          <div class="product-body">
+            <div class="product-name">${p.name}</div>
+            <div class="product-desc">${p.desc}</div>
+            <div class="product-footer">
+              <span class="price">NT$${p.price}</span>
+              <button class="add-btn" onclick="addToCart(${p.id})">+ Add to Cart</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Add item to cart
+    function addToCart(id) {
+      const existing = cart.find(item => item.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        const product = products.find(p => p.id === id);
+        cart.push({ ...product, qty: 1 });
+      }
+      renderCart();
+    }
+
+    // Update item quantity
+    function updateQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(i => i.id !== id);
+      }
+      renderCart();
+    }
+
+    // Remove item from cart
+    function removeItem(id) {
+      cart = cart.filter(i => i.id !== id);
+      renderCart();
+    }
+
+    // Render cart
+    function renderCart() {
+      const cartItemsDiv = document.getElementById("cart-items");
+      const totalSpan = document.getElementById("cart-total-price");
+      const navCount = document.getElementById("nav-cart-count");
+
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      navCount.textContent = totalQty;
+
+      if (cart.length === 0) {
+        cartItemsDiv.innerHTML = `<div class="empty-cart">Your cart is empty. Add an item to get started!</div>`;
+        totalSpan.textContent = "NT$0";
+        return;
+      }
+
+      let total = 0;
+      cartItemsDiv.innerHTML = cart.map(item => {
+        const sub = item.price * item.qty;
+        total += sub;
+        return `
+          <div class="cart-item">
+            <div class="cart-item-info">
+              <div class="cart-item-name">${item.emoji} ${item.name}</div>
+              <div class="cart-item-price">NT$${item.price} × ${item.qty} = NT$${sub}</div>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="updateQty(${item.id}, -1)">-</button>
+              <span>${item.qty}</span>
+              <button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
+              <button class="remove-btn" onclick="removeItem(${item.id})">Remove</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      totalSpan.textContent = `NT$${total}`;
+    }
+
+    // Submit order and send EmailJS notifications
+    document.getElementById("checkout-form").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      if (cart.length === 0) {
+        alert("Please add at least one item to your cart before placing an order.");
+        return;
+      }
+
+      const buyerName = document.getElementById("buyer-name").value.trim();
+      const buyerEmail = document.getElementById("buyer-email").value.trim();
+      const note = document.getElementById("order-note").value.trim() || "None";
+      const orderNumber = "ACB-" + Date.now().toString().slice(-6);
+      const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const orderSummary = cart.map(item => `${item.name} x ${item.qty} (NT$${item.price * item.qty})`).join("\n");
+
+      const submitBtn = document.getElementById("submit-order-btn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Processing...";
+
+      const templateParams = {
+        store_name: "Amber's Campus Box",
+        order_number: orderNumber,
+        buyer_name: buyerName,
+        buyer_email: buyerEmail,
+        seller_email: SELLER_EMAIL,
+        order_items: orderSummary,
+        total_amount: `NT$${total}`,
+        payment_info: "Cash upon collection",
+        delivery_info: "Daily at lunch, near the lockers",
+        note: note
+      };
+
+      // Send both seller and buyer confirmation emails when EmailJS is configured
+      if (EMAILJS_PUBLIC_KEY !== "YOUR_PUBLIC_KEY") {
+        try {
+          await emailjs.send(EMAILJS_SERVICE_ID, SELLER_TEMPLATE_ID, templateParams);
+          await emailjs.send(EMAILJS_SERVICE_ID, BUYER_TEMPLATE_ID, templateParams);
+        } catch (err) {
+          console.error("EmailJS Error:", err);
+          alert("Your order was recorded on screen, but automatic email sending encountered an error. Please check your EmailJS settings.");
+        }
+      }
+
+      // Show confirmation box
+      const confBox = document.getElementById("confirmation-box");
+      const confDetails = document.getElementById("confirmation-details");
+      confDetails.innerHTML = `
+        <strong>Order Number:</strong> ${orderNumber}<br>
+        <strong>Customer:</strong> ${buyerName} (${buyerEmail})<br>
+        <strong>Total Amount:</strong> NT$${total}<br>
+        <strong>Payment & Pickup:</strong> Cash upon collection, daily at lunch near the lockers.<br><br>
+        ${EMAILJS_PUBLIC_KEY === "YOUR_PUBLIC_KEY" ? "<em>(Preview mode: Once you add your EmailJS IDs, two confirmation emails will be sent automatically.)</em>" : "A confirmation email has been sent to your inbox!"}
+      `;
+      confBox.style.display = "block";
+
+      // Reset cart and form
+      cart = [];
+      renderCart();
+      this.reset();
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Place Order";
+    });
+
+    // Initialize page
+    renderProducts();
+    renderCart();
+  </script>
 </body>
 </html>
